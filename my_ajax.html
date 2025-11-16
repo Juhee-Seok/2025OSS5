@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+    <head>
+        <meta charset="utf-8"/>
+        <title>AJAX CRUD with json-server</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <style>
+            body{font-family: system-ui, sans-serif; max-width: 900px; margin: 40px auto;}
+            h1{margin-bottom: 8px;}
+            form, table{width: 100%; margin: 16px 0;}
+            input, select, button{padding: 8px; margin-right: 8px;}
+            table{border-collapse: collapse;}
+            th, td{border: 1px solid #ddd; padding: 8px; text-align: left;}
+            tr:nth-child(even){background: #fafafa;}
+            .row-actions button{margin-right: 6px;}
+            .muted{color: #666; font-size: 12px;}
+        </style>
+    </head>
+    <body>
+        <h1>AJAX CRUD(json-server)</h1>
+        <p class="muted">json-server는 로컬에서 실행 중이어야 한다.(기본: <code>http://localhost:3000</code>)</p>
+
+        <section>
+            <h2>데이터 추가</h2>
+            <form id="create-form">
+                <input id="title" placeholder="title" required/>
+                <select id="category">
+                    <option>Electronics</option>
+                    <option>Stationery</option>
+                    <option>Lifestyle</option>
+                </select>
+                <input id="price" type="number" placeholder="price" required/>
+                <input id="stock" type="number" placeholder="stock" required/>
+                <button type="submit">추가</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>데이터 목록</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Updated</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+            </table>
+        </section>
+
+        <template id="row-template">
+            <tr>
+                <td class="cell-id"></td>
+                <td><input class="cell-title" /></td>
+                <td>
+                    <select class="cell-category">
+                        <option>Electronics</option>
+                        <option>Stationery</option>
+                        <option>Lifestyle</option>
+                    </select>
+                </td>
+                <td><input class="cell-price" type="number" min="0" /></td>
+                <td><input class="cell-stock" type="number" min="0" /></td>
+                <td class="cell-updated"></td>
+                <td class="row-actions">
+                    <button class="btn-save">수정</button>
+                    <button class="btn-delete">삭제</button>
+                </td>
+            </tr>
+        </template>
+
+        <script>
+            const BASE_URL = 'http://localhost:3000';
+            const RESOURCE = 'items';
+            const API = `${BASE_URL}/${RESOURCE}`;
+
+            const $tbody = document.getElementById('tbody');
+            const $rowTmpl = document.getElementById('row-template');
+            const $createForm = document.getElementById('create-form');
+
+            async function fetchJSON(url, opts){
+                const res = await fetch(url, {
+                    headers: {'Content-Type': 'application/json'},
+                    ...opts
+                });
+                if(!res.ok){
+                    const msg = await res.text();
+                    throw new Error(`${res.status} ${res.statusText} - ${msg}`);
+                }
+                return res.json();
+            }
+
+            async function loadItems(){
+                $tbody.innerHTML = '';
+                try{
+                    const list = await fetchJSON(API);
+                    list.forEach(addRow);
+                }
+                catch(e){
+                    console.error(e);
+                    $tbody.innerHTML = `<tr><td colspan="7">데이터를 불러오는 중 오류가 발생했습니다.: ${e.message}</td></tr>`;
+                }
+            }
+
+            function addRow(item){
+                const $row = $rowTmpl.content.firstElementChild.cloneNode(true);
+                $row.querySelector('.cell-id').textContent = item.id;
+                $row.querySelector('.cell-title').value = item.title;
+                $row.querySelector('.cell-category').value = item.category;
+                $row.querySelector('.cell-price').value = item.price;
+                $row.querySelector('.cell-stock').value = item.stock;
+                $row.querySelector('.cell-updated').textContent = new Date(item.updatedAt).toLocaleString();
+                $row.querySelector('.btn-save').addEventListener('click', async() => {
+                    const id = item.id;
+                    const body = {
+                        title: $row.querySelector('.cell-title').value.trim(),
+                        category: $row.querySelector('.cell-category').value,
+                        price: Number($row.querySelector('.cell-price').value),
+                        stock: Number($row.querySelector('.cell-stock').value),
+                        updatedAt: new Date().toISOString()
+                    };
+                    try{
+                        await fetchJSON(`${API}/${id}`, {
+                            method: 'PUT',
+                            body: JSON.stringify({id, ...body}) });
+                        await loadItems();
+                    } catch(e){
+                        alert('수정 실패: ' + e.message);
+                    }
+                });
+
+                $row.querySelector('.btn-delete').addEventListener('click', async() => {
+                    if(!confirm(`항목을 삭제하시겠습니까?`)) return;
+                    try{
+                        await fetchJSON(`${API}/${item.id}`, { method: 'DELETE' });
+                        $row.remove();
+                    } catch(e){
+                        alert('삭제 실패: ' + e.message);
+                    }
+                });
+
+                $tbody.appendChild($row);
+            }
+
+            $createForm.addEventListener('submit', async(e) => {
+                e.preventDefault();
+                const body = {
+                    title: document.getElementById('title').value.trim(),
+                    category: document.getElementById('category').value,
+                    price: Number(document.getElementById('price').value),
+                    stock: Number(document.getElementById('stock').value),
+                    updated: new Date().toISOString()
+                };
+                try{
+                    await fetchJSON(API, {
+                        method: 'POST',
+                        body: JSON.stringify(body)});
+                    $createForm.reset();
+                    await loadItems();
+                } catch(e2){
+                    alert('추가 실패: ' + e2.message);
+                }
+            });
+
+            loadItems();
+        </script>
+    </body>
+</html>

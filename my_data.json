@@ -1,0 +1,16 @@
+{
+  "items": [
+    { "id": 1,  "title": "Mechanical Keyboard", "category": "Electronics", "price": 129000, "stock": 12, "updatedAt": "2025-11-08T10:00:00Z" },
+    { "id": 2,  "title": "Wireless Mouse",      "category": "Electronics", "price": 29000,  "stock": 35, "updatedAt": "2025-11-08T10:00:00Z" },
+    { "id": 3,  "title": "Notebook A5",         "category": "Stationery",  "price": 3000,   "stock": 120,"updatedAt": "2025-11-08T10:00:00Z" },
+    { "id": 4,  "title": "Gel Pen 0.5",         "category": "Stationery",  "price": 1500,   "stock": 220,"updatedAt": "2025-11-08T10:00:00Z" },
+    { "id": 5,  "title": "Water Bottle",        "category": "Lifestyle",   "price": 12000,  "stock": 40, "updatedAt": "2025-11-08T10:00:00Z" },
+    { "id": 6,  "title": "Bluetooth Speaker",   "category": "Electronics", "price": 59000,  "stock": 18, "updatedAt": "2025-11-08T10:00:00Z" },
+    { "id": 7,  "title": "USB-C Cable 1m",      "category": "Electronics", "price": 9000,   "stock": 75, "updatedAt": "2025-11-08T10:00:00Z" },
+    { "id": 8,  "title": "Tumbler",             "category": "Lifestyle",   "price": 22000,  "stock": 28, "updatedAt": "2025-11-08T10:00:00Z" },
+    { "id": 9,  "title": "Post-it Pack",        "category": "Stationery",  "price": 8000,   "stock": 60, "updatedAt": "2025-11-08T10:00:00Z" },
+    { "id": 10, "title": "Laptop Stand",        "category": "Electronics", "price": 39000,  "stock": 14, "updatedAt": "2025-11-08T10:00:00Z" },
+    { "id": 11, "title": "HDMI Cable 2m",       "category": "Electronics", "price": 11000,  "stock": 32, "updatedAt": "2025-11-08T10:00:00Z" },
+    { "id": 12, "title": "Desk Lamp",           "category": "Lifestyle",   "price": 34000,  "stock": 9,  "updatedAt": "2025-11-08T10:00:00Z" }
+  ]
+}
